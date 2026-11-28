@@ -22,7 +22,7 @@
   "logo":"https://getlit-oc.com/pip-logo.webp",
   "image":"https://getlit-oc.com/hero-house-hd.webp",
   "telephone":"+1-424-234-1707",
-  "email":"getlit-oc@gmail.com",
+  "email":"getlit.oc@gmail.com",
   "description":"Professional Christmas light installation for residential, commercial and HOA properties in South Orange County, California.",
   "areaServed":[
     "Laguna Niguel, CA",
@@ -36,7 +36,7 @@
   "contactPoint":{
     "@type":"ContactPoint",
     "telephone":"+1-424-234-1707",
-    "email":"getlit-oc@gmail.com",
+    "email":"getlit.oc@gmail.com",
     "contactType":"customer service"
   }
 }
@@ -115,9 +115,9 @@ section{padding:58px 0}.light{background:var(--cream);color:#15211a}.section-tit
 <label>What would you like lit?<textarea id="details" rows="4" placeholder="Roofline, palms, windows, bushes..."></textarea></label>
 <label id="housePhoto">Photo of your home<input id="photoFile" type="file" accept="image/*"></label>
 <p style="font-size:.85rem;color:#657169">Choose a front photo if you have one. After you prepare the request, you can share the photo from your device.</p>
-<button class="btn" type="submit">Continue to Send Quote Request</button>
+<button class="btn" type="submit">Send Quote Request</button>
 <div class="quote-result" id="quoteResult">
-<strong>Your request is ready.</strong>
+<strong>Want to add a photo? Send it here:</strong>
 <textarea id="quoteText" readonly></textarea>
 <div class="quote-actions">
 <button class="btn" type="button" id="emailQuote">Email Request</button>
@@ -152,17 +152,29 @@ quoteForm.addEventListener('submit',function(e){
   quoteText.value=currentMsg;
   result.classList.add('show');
   result.scrollIntoView({behavior:'smooth',block:'nearest'});
-  copyStatus.textContent='Your request is ready. Choose Email Request, Text Request, or Copy Request below.';
-  alert('Your quote request is ready. Use one of the send buttons below to send it to Get Lit-OC.');
+  copyStatus.textContent='Sending your request...';
+  const sendBtn=quoteForm.querySelector('button[type="submit"]');
+  if(sendBtn){sendBtn.disabled=true;}
+  fetch('https://formsubmit.co/ajax/getlit.oc@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
+    _subject:'New Get Lit-OC Quote Request - '+v('name'),_template:'table',_replyto:v('email'),
+    Name:v('name'),Phone:v('phone'),Email:v('email'),City:v('city'),'Property type':v('property'),
+    'Preferred date':v('date'),'Preferred time':v('time'),'What to light':v('details'),
+    Photo:photoFile.files.length?'Customer picked a photo - ask them to text it':'No photo'
+  })})
+  .then(r=>r.json()).then(d=>{
+    if(d.success===true||d.success==='true'){copyStatus.textContent='Thank you! Your quote request was sent to Get Lit-OC. We will contact you soon. To add a photo of your home, tap Text Request or Share Selected Photo.';}
+    else{throw new Error(d.message||'send failed');}
+  }).catch(()=>{copyStatus.textContent='We could not send your request automatically. Please tap Text Request, or call or text (424) 234-1707.';})
+  .finally(()=>{if(sendBtn){sendBtn.disabled=false;}});
 });
 
 document.getElementById('emailQuote').addEventListener('click',function(){
   if(!currentMsg){copyStatus.textContent='Prepare the quote request first.';return;}
-  const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent('getlit-oc@gmail.com')+
+  const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent('getlit.oc@gmail.com')+
     '&su='+encodeURIComponent('New Get Lit-OC Quote Request')+
     '&body='+encodeURIComponent(currentMsg+'\n\nPlease attach a front photo of your home if available.');
   window.open(url,'_blank');
-  copyStatus.textContent='Gmail should open in a new tab addressed to getlit-oc@gmail.com.';
+  copyStatus.textContent='Gmail should open in a new tab addressed to getlit.oc@gmail.com.';
 });
 
 const textBtn=document.getElementById('textQuote');
